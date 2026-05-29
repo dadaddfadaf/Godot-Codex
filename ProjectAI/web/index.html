@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Godot Codex</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Welcome Screen -->
+        <div id="welcome-screen" class="modal">
+            <div class="modal-content">
+                <h2>Welcome to Godot Codex</h2>
+                <p>Select a project to get started</p>
+                <div id="welcome-recent-projects">
+                    <!-- Recent projects will be listed here -->
+                </div>
+                <button id="welcome-open-project" type="button">Open Project</button>
+            </div>
+        </div>
+        <input type="file" id="folder-input" webkitdirectory directory style="display:none" />
+        <!-- Sidebar -->
+        <aside id="sidebar">
+            <header>
+                <div class="sidebar-header-left">
+                    <h2>EXPLORER</h2>
+                </div>
+                <div class="sidebar-header-right">
+                    <button id="open-project">Open</button>
+                    <button id="open-json-session">Open JSON</button>
+                    <button id="open-settings">Settings</button>
+                </div>
+                <div id="project-path-display">No project selected</div>
+            </header>
+            <nav>
+                <ul id="file-tree">
+                    <!-- Files will be populated here -->
+                </ul>
+            </nav>
+            <!-- Saved Sessions Section -->
+            <div id="saved-sessions-section">
+                <h3>Saved Sessions</h3>
+                <ul id="saved-sessions-list">
+                    <!-- Sessions will be populated here -->
+                </ul>
+            </div>
+        </aside>
+        <div id="splitter" class="splitter" title="Drag to resize"></div>
+
+        <!-- Main Content -->
+        <main id="main-content">
+            <div id="session-tabs" class="session-tabs"></div>
+            <!-- Chat Interface -->
+            <section id="chat-section">
+                <div id="chat-header">
+                    <div class="chat-header-row">
+                        <h3>Chat Session</h3>
+                        <div id="model-selection" class="model-selection"></div>
+                        <button id="export-session">Export</button>
+                    </div>
+                    <div id="agent-selection">
+                        <!-- Agent checkboxes will be populated here -->
+                    </div>
+                    <!-- Approval mode controls -->
+                    <div id="approval-controls" class="approval-controls">
+                        <label>Mode: </label>
+                        <select id="approval-mode-select">
+                            <option value="suggest">Suggest</option>
+                            <option value="auto_edit">Auto-edit</option>
+                            <option value="full_auto">Full-auto</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="chat-messages">
+                    <!-- Messages will be populated here -->
+                </div>
+                <form id="chat-form">
+                    <textarea id="chat-input" placeholder="Type your message... (use @ to mention agents)"></textarea>
+                    <div id="chat-controls">
+                        <button type="button" id="clear-chat">Clear Chat</button>
+                        <button type="submit">Send</button>
+                    </div>
+                </form>
+                
+                <!-- Diff viewer panel (collapsible) -->
+                <div id="diff-panel" class="panel collapsible">
+                    <div class="panel-header">
+                        <span class="panel-title">Changes Preview</span>
+                        <button class="panel-toggle" id="diff-toggle">−</button>
+                    </div>
+                    <div class="panel-content" id="diff-content">
+                        <!-- Diff content will be populated here -->
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Settings Modal -->
+        <div id="settings-modal" class="modal">
+            <div class="modal-content settings-modal-wide">
+                <span class="close-btn">&times;</span>
+                <h2>Settings</h2>
+                <div class="settings-tabs">
+                    <button class="settings-tab active" data-tab="general">General</button>
+                    <button class="settings-tab" data-tab="models">Models</button>
+                    <button class="settings-tab" data-tab="topics">Topics</button>
+                    <button class="settings-tab" data-tab="session">Session</button>
+                    <button class="settings-tab" data-tab="project">Project</button>
+                </div>
+
+                <!-- General Settings Panel -->
+                <div id="general-settings" class="settings-panel active">
+                    <div class="settings-section">
+                        <h3>General</h3>
+                        <div class="settings-group">
+                            <label class="settings-label">Theme
+                                <select id="general-theme" class="settings-select">
+                                    <option value="dark">Dark</option>
+                                    <option value="light">Light</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="settings-group">
+                            <label class="settings-label">Language
+                                <select id="general-language" class="settings-select">
+                                    <option value="en">English</option>
+                                    <option value="pt">Português</option>
+                                    <option value="es">Español</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="settings-group">
+                            <label class="settings-label">Default Approval Mode
+                                <select id="general-approval-mode" class="settings-select">
+                                    <option value="suggest">Suggest</option>
+                                    <option value="auto_edit">Auto-edit</option>
+                                    <option value="full_auto">Full-auto</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="settings-group">
+                            <label class="settings-label">Auto-save Interval (seconds)
+                                <input id="general-autosave" type="number" class="settings-input" min="5" max="300" value="30">
+                            </label>
+                        </div>
+                        <button id="save-general-settings" type="button" class="settings-save-btn">Save General Settings</button>
+                    </div>
+                </div>
+
+                <!-- Models Settings Panel -->
+                <div id="models-settings" class="settings-panel">
+                    <div class="settings-section">
+                        <h3>Models</h3>
+                        <p class="settings-description">Configure AI models. Each model becomes an agent available in chat.</p>
+                        <div id="models-container">
+                            <!-- Model settings will be populated here -->
+                        </div>
+                        <div class="models-actions">
+                            <button id="add-model" type="button">Add Model</button>
+                            <button id="save-models" type="button">Save Models</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Topics Settings Panel -->
+                <div id="topics-settings" class="settings-panel">
+                    <div class="settings-section">
+                        <h3>Topics</h3>
+                        <p class="settings-description">Topics are reusable conversation themes. Assign them to sessions to focus the AI's context.</p>
+                        <div id="topics-container">
+                            <!-- Topic cards will be populated here -->
+                        </div>
+                        <div class="models-actions">
+                            <button id="add-topic" type="button">Add Topic</button>
+                            <button id="save-topics" type="button">Save Topics</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Session Settings Panel -->
+                <div id="session-settings" class="settings-panel">
+                    <div class="settings-section">
+                        <h3>Session Settings</h3>
+                        <div class="settings-group">
+                            <label class="settings-label">Session name
+                                <input id="session-name" type="text" class="settings-input" placeholder="Session name">
+                            </label>
+                        </div>
+                        <div class="settings-group">
+                            <label class="settings-label">Default model</label>
+                            <div id="session-model-selection"></div>
+                        </div>
+                        <div class="settings-group">
+                            <label class="settings-label">Topics</label>
+                            <div id="session-topics-selection" class="multi-select-container">
+                                <!-- Topic checkboxes will be populated here -->
+                            </div>
+                        </div>
+                        <div class="settings-group">
+                            <label class="settings-label">System Prompt
+                                <textarea id="session-system-prompt" class="settings-textarea" placeholder="Custom system prompt for this session"></textarea>
+                            </label>
+                        </div>
+                        <div class="settings-group">
+                            <label class="settings-label">Approval Mode
+                                <select id="session-approval-mode" class="settings-select">
+                                    <option value="suggest">Suggest</option>
+                                    <option value="auto_edit">Auto-edit</option>
+                                    <option value="full_auto">Full-auto</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="settings-row">
+                            <div class="settings-group settings-group-half">
+                                <label class="settings-label">Temperature
+                                    <input id="session-temperature" type="number" class="settings-input" min="0" max="2" step="0.1" value="0.7">
+                                </label>
+                            </div>
+                            <div class="settings-group settings-group-half">
+                                <label class="settings-label">Max Tokens
+                                    <input id="session-max-tokens" type="number" class="settings-input" min="256" max="128000" value="4096">
+                                </label>
+                            </div>
+                        </div>
+                        <button id="save-session-settings" type="button" class="settings-save-btn">Save Session Settings</button>
+                    </div>
+                </div>
+
+                <!-- Project Settings Panel -->
+                <div id="project-settings" class="settings-panel">
+                    <div class="settings-section">
+                        <h3>Project Settings</h3>
+                        <div class="settings-group">
+                            <label class="settings-label">Project Name
+                                <input id="project-name" type="text" class="settings-input" placeholder="Project name">
+                            </label>
+                        </div>
+                        <div class="settings-group">
+                            <label class="settings-label">Description
+                                <textarea id="project-description" class="settings-textarea" placeholder="Project description"></textarea>
+                            </label>
+                        </div>
+                        <div class="settings-group">
+                            <label class="settings-label">Language / Framework
+                                <select id="project-language" class="settings-select">
+                                    <option value="gdscript">GDScript</option>
+                                    <option value="csharp">C#</option>
+                                    <option value="both">Both</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="settings-group">
+                            <label class="settings-label">Default Model</label>
+                            <div id="project-model-selection"></div>
+                        </div>
+                        <div class="settings-group">
+                            <label class="settings-label">Default Topics</label>
+                            <div id="project-topics-selection" class="multi-select-container">
+                                <!-- Topic checkboxes will be populated here -->
+                            </div>
+                        </div>
+                        <div class="settings-group">
+                            <label class="settings-label">Ignore Patterns (one per line)
+                                <textarea id="project-ignore-patterns" class="settings-textarea" placeholder=".godot
+.git
+addons
+__pycache__"></textarea>
+                            </label>
+                        </div>
+                        <div class="settings-group">
+                            <label class="settings-label">System Prompt Prefix
+                                <textarea id="project-system-prompt-prefix" class="settings-textarea" placeholder="Additional system prompt prepended to all sessions"></textarea>
+                            </label>
+                        </div>
+                        <button id="save-project-settings" type="button" class="settings-save-btn">Save Project Settings</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Project Selector -->
+        <div id="project-selector" class="modal">
+            <div class="modal-content">
+                <span class="close-btn">&times;</span>
+                <h2>Select Godot Project</h2>
+                <input type="text" id="project-path" placeholder="Enter project path or browse...">
+                <button id="browse-project">Browse</button>
+                <input type="file" id="json-import-input" accept=".json" style="display:none" />
+                <button id="import-json-session-btn">Import JSON Session</button>
+                <button id="confirm-project">Confirm Project</button>
+                <div id="project-errors"></div>
+            </div>
+        </div>
+
+        <!-- Session Context Menu -->
+        <div id="session-context-menu" class="context-menu" style="display:none;">
+            <ul>
+                <li id="ctx-session-settings">⚙️ Session Settings</li>
+                <li id="ctx-session-rename">✏️ Rename</li>
+                <li id="ctx-session-duplicate">📋 Duplicate</li>
+                <li id="ctx-session-export">📤 Export</li>
+                <li id="ctx-session-delete" class="ctx-danger">✖ Delete</li>
+            </ul>
+        </div>
+
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "recent_projects": [
+    "ProjectAI"
+  ],
+  "api_keys": {},
+  "session_cache": {
+    "max_size": 100,
+  "ttl": 1800
+  },
+  "models": [
+    {
+      "nickname": "GLM 5.1",
+      "model_name": "glm-5.1",
+      "endpoint": "https://integrate.api.nvidia.com/v1",
+      "api_key": "",
+      "provider_type": "openai_compatible",
+      "temperature": 0.7,
+      "max_tokens": 4096,
+      "is_default": true
+    }
+  ],
+  "topics": [
+    {
+      "id": "arch-review",
+      "name": "Architecture Review",
+      "description": "Focus on system architecture and design patterns",
+      "system_prompt": "Focus your analysis on architectural decisions, design patterns, and code structure.",
+      "color": "#4ec9b0",
+      "icon": "??"
+    }
+  ],
+  "general": {
+    "theme": "dark",
+    "language": "en",
+    "default_approval_mode": "suggest",
+    "autosave_interval": 30
+  }
+}
